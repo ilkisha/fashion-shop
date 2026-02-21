@@ -25,35 +25,60 @@ final class CartController extends AbstractController
     }
 
     #[Route('/cart/add/{id}', name: 'cart_add', methods: ['POST'])]
-    public function add(int $id, CartService $cart, Request $request, \App\Repository\ProductRepository $productRepo): RedirectResponse
-    {
+    public function add(
+        int $id,
+        CartService $cart,
+        Request $request,
+        \App\Repository\ProductRepository $productRepo
+    ): Response {
         $product = $productRepo->find($id);
 
-        // Validate product exists and is active
         if (!$product || !$product->isActive()) {
+            if ($request->isXmlHttpRequest()) {
+                return new JsonResponse(['ok' => false, 'message' => 'Product not found or unavailable.'], 404);
+            }
+
             $this->addFlash('danger', 'Product not found or unavailable.');
             return $this->redirectToRoute('catalog_index');
         }
 
-        $quantity = (int) $request->request->get('quantity', 1);
-        $quantity = max(1, $quantity);
+        $quantity = max(1, (int) $request->request->get('quantity', 1));
 
-        // Check current cart quantity for this product
         $currentCartQty = $cart->getItems()[$id] ?? 0;
         $totalRequested = $currentCartQty + $quantity;
 
-        // Validate stock availability
         if ($product->getStockQuantity() < $totalRequested) {
             $available = $product->getStockQuantity() - $currentCartQty;
+
+            if ($request->isXmlHttpRequest()) {
+                if ($available <= 0) {
+                    return new JsonResponse(['ok' => false, 'message' => 'Sorry, this product is out of stock.'], 409);
+                }
+
+                return new JsonResponse([
+                    'ok' => false,
+                    'message' => "Only {$available} more available. You already have {$currentCartQty} in your cart.",
+                ], 409);
+            }
+
             if ($available <= 0) {
                 $this->addFlash('danger', 'Sorry, this product is out of stock.');
             } else {
                 $this->addFlash('warning', "Only {$available} more available. You already have {$currentCartQty} in your cart.");
             }
+
             return $this->redirectToRoute('catalog_show', ['slug' => $product->getSlug()]);
         }
 
         $cart->addItem($id, $quantity);
+
+        if ($request->isXmlHttpRequest()) {
+            return new JsonResponse([
+                'ok' => true,
+                'message' => 'Product added to cart successfully.',
+                'cartCount' => $cart->getTotalQuantity(),
+            ]);
+        }
 
         $this->addFlash('success', 'Product added to cart successfully.');
         return $this->redirectToRoute('cart_show');
