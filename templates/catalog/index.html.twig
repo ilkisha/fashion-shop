@@ -112,7 +112,7 @@
 
 						<div class="product-actions">
 							{% if product.stockQuantity > 0 %}
-								<form method="post" action="{{ path('cart_add', {id: product.id}) }}">
+								<form method="post" action="{{ path('cart_add', {id: product.id}) }}" class="js-add-to-cart">
 									<input type="hidden" name="quantity" value="1">
 									<button type="submit" class="btn btn-primary btn-block">
 										🛒 Add to cart

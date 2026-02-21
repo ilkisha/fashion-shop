@@ -121,4 +121,9 @@ final class CartService
 
         return ['lines' => $lines, 'total' => $total];
     }
+
+    public function getTotalQuantity(): int
+    {
+        return array_sum($this->getItems());
+    }
 }

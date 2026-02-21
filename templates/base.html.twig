@@ -715,7 +715,9 @@
 	</style>
 
 	{% block stylesheets %}{% endblock %}
-	{% block javascripts %}{% endblock %}
+	{% block javascripts %}
+        <script src="{{ asset('js/add-to-cart.js') }}" defer></script>
+    {% endblock %}
 </head>
 <body>
 	<!-- Navigation -->

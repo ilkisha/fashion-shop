@@ -63,7 +63,7 @@
 
 
 				{% if product.stockQuantity > 0 %}
-					<form method="post" action="{{ path('cart_add', {id: product.id}) }}" style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+					<form method="post" action="{{ path('cart_add', {id: product.id}) }}" class="js-add-to-cart" style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
 						<input type="number" name="quantity" value="1" min="1" max="{{ product.stockQuantity }}" class="form-control" style="width: 80px;">
 						<button type="submit" class="btn btn-primary btn-lg" {% if product.stockQuantity == 0 %} disabled {% endif %}>
 							🛒 Add to Cart

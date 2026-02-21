@@ -1,5 +1,3 @@
-console.log('cart.js loaded');
-
 (function () {
     const forms = document.querySelectorAll('.js-cart-update');
     if (!forms.length) return;
